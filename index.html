@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arnys — Master Command Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    // Config — seeded from ARNYS_DEFAULTS (in data.js), overridden by localStorage user prefs
+    // ARNYS_DEFAULTS is defined in data.js (loaded before this script via defer or inline)
+    // We defer reading ARNYS_DEFAULTS until DOMContentLoaded in app.js bootstrapConfig()
+    window.ARNYS_CONFIG = {
+      openrouterKey: '',
+      selectedModel: 'meta-llama/llama-3.3-70b-instruct:free',
+      currentView: 'overview',
+      currentFounder: 'angus'
+    };
+  </script>
+</head>
+<body>
+<div class="app-shell" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <!-- SVG Logo: stylised A with coffee cup stem -->
+      <svg aria-label="Arnys" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="var(--color-primary)"/>
+        <path d="M8 24L16 8L24 24" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10.5 19H21.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="23" cy="11" r="2.5" stroke="white" stroke-width="1.5" fill="none"/>
+        <path d="M23 8.5V7" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">Arnys</span>
+      <span class="logo-sub">Tropea 2027</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Mission Control</div>
+      <a class="nav-item active" data-view="overview" href="#overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+      <a class="nav-item" data-view="go-kill" href="#go-kill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Go / Pause / Kill
+      </a>
+      <a class="nav-item" data-view="grants" href="#grants">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Grant Scanner
+      </a>
+
+      <div class="nav-section-label">Founder Dashboards</div>
+      <a class="nav-item" data-view="angus" href="#angus">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Angus
+        <span class="badge badge-teal">Planner</span>
+      </a>
+      <a class="nav-item" data-view="ryan" href="#ryan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Ryan
+        <span class="badge badge-orange">Ops</span>
+      </a>
+      <a class="nav-item" data-view="nick" href="#nick">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Nick
+        <span class="badge badge-purple">Docs</span>
+      </a>
+
+      <div class="nav-section-label">Tools</div>
+      <a class="nav-item" data-view="finance" href="#finance">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Financial Model
+      </a>
+      <a class="nav-item" data-view="timeline" href="#timeline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Timeline
+      </a>
+      <a class="nav-item" data-view="ai-advisor" href="#ai-advisor">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Advisor
+        <span class="badge badge-gold">AI</span>
+      </a>
+      <a class="nav-item" data-view="settings" href="#settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        Settings / API Key
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <span class="countdown" id="sidebar-countdown">T-335 days</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content">
+    <!-- Header -->
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="topbar-title" id="page-title">Mission Overview</h1>
+      <div class="topbar-right">
+        <div class="fx-ticker" id="fx-ticker">
+          <span class="fx-label">AUD/EUR</span>
+          <span class="fx-value" id="fx-rate">0.570</span>
+          <span class="fx-plan">plan: 0.570</span>
+        </div>
+        <div class="api-status" id="api-status-indicator">
+          <span class="status-dot status-grey"></span>
+          <span>No API Key</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE VIEWS — shown/hidden via JS -->
+    <div class="page-content" id="page-content">
+
+      <!-- ============================================================ -->
+      <!-- VIEW: OVERVIEW -->
+      <!-- ============================================================ -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-primary">
+            <div class="kpi-label">Days to Arrival</div>
+            <div class="kpi-value" id="kpi-days">335</div>
+            <div class="kpi-sub">Target: 1 Mar 2027</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Min. Group Fund Target</div>
+            <div class="kpi-value">€24,220</div>
+            <div class="kpi-sub">AUD ~$42,500 combined</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Per-Person AUD Target</div>
+            <div class="kpi-value">$20k+</div>
+            <div class="kpi-sub">Comfortable: $25–30k</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Year 1 Revenue Est.</div>
+            <div class="kpi-value">€36,180</div>
+            <div class="kpi-sub">Breakeven +€3,126</div>
+          </div>
+          <div class="kpi-card kpi-success" id="kpi-go-status">
+            <div class="kpi-label">Project Status</div>
+            <div class="kpi-value" id="go-status-text">MONITOR</div>
+            <div class="kpi-sub">3 gates pending</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cafe Setup Budget</div>
+            <div class="kpi-value">€28–30k</div>
+            <div class="kpi-sub">Daytime lean format</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Revenue Forecast — Year 1</h2>
+              <span class="badge badge-teal">Conservative</span>
+            </div>
+            <div style="padding:1rem 1.25rem;height:240px;position:relative">
+              <canvas id="chart-revenue"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Arrival Fund Scenarios</h2>
+              <span class="badge">AUD per founder</span>
+            </div>
+            <div style="padding:1rem 1.25rem;height:240px;position:relative">
+              <canvas id="chart-fund-scenarios"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Critical Path — Next 90 Days</h2></div>
+            <div class="task-list" id="critical-tasks"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>FX Rate Watch</h2></div>
+            <div class="fx-table">
+              <div class="fx-row">
+                <span>Current spot (AUD/EUR)</span><span class="fx-num" id="fx-spot-live">0.570 (planning rate)</span>
+              </div>
+              <div class="fx-row">
+                <span>Planning rate</span><span class="fx-num">0.570</span>
+              </div>
+              <div class="fx-row">
+                <span>$20k AUD → EUR (plan)</span><span class="fx-num">€11,400</span>
+              </div>
+              <div class="fx-row">
+                <span>$25k AUD → EUR (plan)</span><span class="fx-num">€14,250</span>
+              </div>
+              <div class="fx-row">
+                <span>$30k AUD → EUR (plan)</span><span class="fx-num">€17,100</span>
+              </div>
+              <div class="fx-row highlight">
+                <span>Group min €24,220 needs</span><span class="fx-num">$42,491 AUD</span>
+              </div>
+            </div>
+            <div class="fx-note">Planning rate 0.57 is conservative vs current spot ~0.59. Any improvement is upside. Do not plan on it.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: GO / PAUSE / KILL -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-go-kill">
+        <div class="go-kill-grid">
+          <div class="gate-section gate-go" id="gate-go">
+            <div class="gate-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <h2>GO</h2>
+            </div>
+            <p class="gate-desc">Proceed when <strong>all</strong> conditions are met.</p>
+            <div class="gate-items" id="go-items"></div>
+          </div>
+          <div class="gate-section gate-pause" id="gate-pause">
+            <div class="gate-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <h2>PAUSE</h2>
+            </div>
+            <p class="gate-desc">Pause if <strong>any</strong> condition applies.</p>
+            <div class="gate-items" id="pause-items"></div>
+          </div>
+          <div class="gate-section gate-kill" id="gate-kill">
+            <div class="gate-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <h2>KILL</h2>
+            </div>
+            <p class="gate-desc">Kill if <strong>any</strong> condition is confirmed.</p>
+            <div class="gate-items" id="kill-items"></div>
+          </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-header"><h2>Gate Status Tracker</h2>
+            <button class="btn btn-sm btn-primary" id="btn-save-gates">Save Status</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Gate</th><th>Condition</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="gate-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: GRANT SCANNER -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-grants">
+        <div class="grants-header">
+          <div class="card kpi-card kpi-primary" style="flex:1">
+            <div class="kpi-label">Max Grant per Founder</div>
+            <div class="kpi-value">€50,000</div>
+            <div class="kpi-sub">Resto al Sud (50% grant + 50% 0% loan)</div>
+          </div>
+          <div class="card kpi-card" style="flex:1">
+            <div class="kpi-label">Group Cap (3 founders)</div>
+            <div class="kpi-value">€150,000</div>
+            <div class="kpi-sub">Practical ceiling under current rules</div>
+          </div>
+          <div class="card kpi-card kpi-warning" style="flex:1">
+            <div class="kpi-label">Grant Timing Risk</div>
+            <div class="kpi-value">4–8 mo.</div>
+            <div class="kpi-sub">Application → disbursement lag</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Funding Classification</h2></div>
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Programme</th><th>Amount</th><th>Status</th><th>How to Treat</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-teal">Core</span></td>
+                <td>Resto al Sud 2.0 (Invitalia)</td>
+                <td>Up to €50k/founder</td>
+                <td><span class="badge badge-yellow">Verify at arrival</span></td>
+                <td>Apply post-arrival. Not arrival liquidity.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">Plausible</span></td>
+                <td>Calabria youth/tourism calls</td>
+                <td>Variable</td>
+                <td><span class="badge badge-yellow">Track actively</span></td>
+                <td>Monitor with commercialista after arrival.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">Plausible</span></td>
+                <td>PNRR borghi / tourism fund</td>
+                <td>Variable</td>
+                <td><span class="badge badge-yellow">Episodic</span></td>
+                <td>Call-based. Check regione.calabria.it/bandi.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">Plausible</span></td>
+                <td>Parghelia/Zambrone depopulation</td>
+                <td>~€20k</td>
+                <td><span class="badge badge-grey">Needs population check</span></td>
+                <td>Only if comune &lt;3,000 pop. Tropea doesn't qualify.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-purple">Speculative</span></td>
+                <td>Angus — remote worker €1k relocation</td>
+                <td>€1,000</td>
+                <td><span class="badge badge-grey">Mountain village req.</span></td>
+                <td>Small upside; do not plan on it.</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">Not bankable</span></td>
+                <td>Any grant not yet open</td>
+                <td>Unknown</td>
+                <td><span class="badge badge-red">Speculative</span></td>
+                <td>Do not factor into go/no-go decision.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Resto al Sud — Eligible Costs</h2></div>
+            <table class="data-table">
+              <thead><tr><th>Category</th><th>Cap</th><th>Eligible?</th></tr></thead>
+              <tbody>
+                <tr><td>Fit-out / renovation</td><td>Max 30% of spend</td><td><span class="badge badge-teal">Yes</span></td></tr>
+                <tr><td>New equipment / machinery</td><td>—</td><td><span class="badge badge-teal">Yes</span></td></tr>
+                <tr><td>IT systems</td><td>—</td><td><span class="badge badge-teal">Yes</span></td></tr>
+                <tr><td>Working capital (rent/utilities)</td><td>Max 20% of spend</td><td><span class="badge badge-yellow">Limited</span></td></tr>
+                <tr><td>VAT</td><td>—</td><td><span class="badge badge-red">No</span></td></tr>
+                <tr><td>Consultancy / accountant fees</td><td>—</td><td><span class="badge badge-red">No</span></td></tr>
+                <tr><td>Notary / formation costs</td><td>—</td><td><span class="badge badge-red">No</span></td></tr>
+                <tr><td>Marketing / advertising</td><td>—</td><td><span class="badge badge-red">No</span></td></tr>
+                <tr><td>Staff wages</td><td>—</td><td><span class="badge badge-red">No</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Eligibility Checklist</h2></div>
+            <div class="checklist" id="grant-checklist"></div>
+            <div class="card-footer-note">
+              <strong>Critical:</strong> Angus must resign from Youi <em>before or at grant approval</em>, not after disbursement. Resto al Sud requires no permanent employment contract at time of application.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Invitalia Application Steps</h2></div>
+          <div class="steps-list" id="grant-steps"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: ANGUS DASHBOARD -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-angus">
+        <div class="founder-header founder-angus">
+          <div class="founder-avatar">A</div>
+          <div class="founder-info">
+            <h2>Angus — Tech / Planner</h2>
+            <p>Master tracker · Financial model · InspectIQ remote income · Research lead</p>
+          </div>
+          <div class="founder-status">
+            <span class="badge badge-teal">InspectIQ Active</span>
+            <span class="badge badge-orange">Youi — resign pre-grant</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-primary">
+            <div class="kpi-label">HECS Alert</div>
+            <div class="kpi-value">⚠ Action</div>
+            <div class="kpi-sub">Get balance + repayment plan from ATO</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">InspectIQ Tax Regime</div>
+            <div class="kpi-value">15%</div>
+            <div class="kpi-sub">Forfettario (existing clients = no 5% startup rate)</div>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <div class="kpi-label">Forfettario Risk</div>
+            <div class="kpi-value">Flag</div>
+            <div class="kpi-sub">&gt;25% SRLs share may block personal Forfettario</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Visa Path</div>
+            <div class="kpi-value">Lavoro Autonomo</div>
+            <div class="kpi-sub">Or Digital Nomad (transitional, InspectIQ)</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Angus Task List</h2>
+              <button class="btn btn-sm btn-primary" onclick="addTask('angus')">+ Add Task</button>
+            </div>
+            <div class="task-list" id="angus-tasks"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>InspectIQ Remote Income Model</h2></div>
+            <div class="income-model">
+              <div class="income-row">
+                <label>Hours/week remote</label>
+                <input type="number" class="income-input" id="angus-hrs" value="8" min="0" max="40" />
+              </div>
+              <div class="income-row">
+                <label>Rate (AUD/hr)</label>
+                <input type="number" class="income-input" id="angus-rate" value="60" min="0" />
+              </div>
+              <div class="income-row">
+                <label>Savings rate (%)</label>
+                <input type="number" class="income-input" id="angus-save" value="60" min="0" max="100" />
+              </div>
+              <button class="btn btn-primary mt-2" onclick="calcIncome('angus')">Calculate</button>
+              <div class="income-result" id="angus-income-result"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Pre-Departure Checklist — Angus</h2></div>
+          <div class="checklist" id="angus-checklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Tax Notes — Angus</h2></div>
+          <div class="notes-grid">
+            <div class="note-card note-warning">
+              <h3>HECS/HELP — Do Not Ignore</h3>
+              <p>HECS does not pause on overseas departure. Worldwide income above ~AUD $54,000 triggers mandatory repayment. Italian income converted to AUD can push you over the threshold. Get current HECS balance from ATO before departure and build repayment into your personal model.</p>
+            </div>
+            <div class="note-card note-info">
+              <h3>Youi Resignation Timing</h3>
+              <p>Resto al Sud requires NO permanent employment contract at the time of application approval. Angus must resign from Youi before or at grant approval — not after disbursement. Coordinate exit timing carefully with grant submission window.</p>
+            </div>
+            <div class="note-card note-info">
+              <h3>Forfettario vs SRLs Conflict</h3>
+              <p>If Angus holds &gt;25% of Arnys SRLs and the company does activities similar to InspectIQ, he may lose Forfettario eligibility for his personal Partita IVA. Get specific written advice from the commercialista before registering personal P.IVA.</p>
+            </div>
+            <div class="note-card note-success">
+              <h3>ATO CGT Event I1</h3>
+              <p>Becoming a non-resident may trigger CGT event I1 on unrealised gains on Australian assets (shares, investment property). Notify ATO of residency change. Lodge non-resident return for departure year. Consider timing relative to asset disposal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: RYAN DASHBOARD -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-ryan">
+        <div class="founder-header founder-ryan">
+          <div class="founder-avatar">R</div>
+          <div class="founder-info">
+            <h2>Ryan — Operations</h2>
+            <p>Menu scope · Service flow · Equipment list · Supplier categories · Trade validation</p>
+          </div>
+          <div class="founder-status">
+            <span class="badge badge-orange">Ops Lead</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Equipment List</h2>
+              <button class="btn btn-sm btn-primary" onclick="addEquipment()">+ Add Item</button>
+            </div>
+            <table class="data-table" id="equipment-table">
+              <thead><tr><th>Item</th><th>Category</th><th>Priority</th><th>Est. Cost (€)</th><th>Source</th></tr></thead>
+              <tbody id="equipment-body"></tbody>
+            </table>
+            <div class="table-footer">
+              <span>Total essential: <strong id="equip-total">€0</strong></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Menu Scope</h2></div>
+            <div class="menu-sections" id="menu-sections"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Operating Hours Model</h2></div>
+            <table class="data-table">
+              <thead><tr><th>Season</th><th>Open</th><th>Close</th><th>Days/wk</th><th>Daily Avg Target</th></tr></thead>
+              <tbody>
+                <tr><td>Peak (Jul–Aug)</td><td>07:00</td><td>19:00–20:00</td><td>6</td><td class="num">€350</td></tr>
+                <tr><td>High (Jun, Sep)</td><td>07:30</td><td>18:00</td><td>5–6</td><td class="num">€200</td></tr>
+                <tr><td>Shoulder (May, Oct)</td><td>08:00</td><td>17:00</td><td>5</td><td class="num">€130</td></tr>
+                <tr><td>Low (Nov–Apr)</td><td>08:30</td><td>16:00</td><td>3–4</td><td class="num">€65</td></tr>
+              </tbody>
+            </table>
+            <div class="card-footer-note">Daytime only. Max 20:00. No late-night licensing complexity.</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Supplier Categories</h2></div>
+            <div class="supplier-list" id="supplier-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Ryan Task List</h2>
+            <button class="btn btn-sm btn-primary" onclick="addTask('ryan')">+ Add Task</button>
+          </div>
+          <div class="task-list" id="ryan-tasks"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Licensing Requirements (Calabria Café)</h2></div>
+          <table class="data-table">
+            <thead><tr><th>Requirement</th><th>Authority</th><th>Notes</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>SCIA commencement notice</td><td>Comune via SUAP</td><td>File before opening day</td><td><span class="badge badge-yellow">Pre-arrival prep</span></td></tr>
+              <tr><td>HACCP food safety plan</td><td>ASL (local health)</td><td>All food handlers need certified training</td><td><span class="badge badge-yellow">Book training</span></td></tr>
+              <tr><td>SAB food & beverage auth.</td><td>Comune</td><td>Required for bars/cafés</td><td><span class="badge badge-grey">Post-arrival</span></td></tr>
+              <tr><td>Suolo pubblico (terrace)</td><td>Comune</td><td>If any outdoor seating on public ground</td><td><span class="badge badge-grey">Post-arrival</span></td></tr>
+              <tr><td>Alcohol licence</td><td>Comune/Questura</td><td>Even beer/wine. Apply early.</td><td><span class="badge badge-grey">Post-arrival</span></td></tr>
+              <tr><td>Agibilità / compliance cert.</td><td>Comune</td><td>Confirms premises meet codes</td><td><span class="badge badge-grey">With lease</span></td></tr>
+              <tr><td>Insegna (signage permit)</td><td>Comune</td><td>Any external sign</td><td><span class="badge badge-grey">Post-arrival</span></td></tr>
+              <tr><td>ATECO code 56.10.30</td><td>Camera di Commercio</td><td>Bar e caffetterie. 56.10.11 only if full meals.</td><td><span class="badge badge-teal">Locked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: NICK DASHBOARD -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-nick">
+        <div class="founder-header founder-nick">
+          <div class="founder-avatar">N</div>
+          <div class="founder-info">
+            <h2>Nick — Docs & Identity</h2>
+            <p>Heritage citizenship audit · Group identity paperwork · Residency management</p>
+          </div>
+          <div class="founder-status">
+            <span class="badge badge-purple">Heritage Priority</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-warning">
+            <div class="kpi-label">Heritage Route</div>
+            <div class="kpi-value">Unresolved</div>
+            <div class="kpi-sub">Engage immigration lawyer FIRST</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Citizenship Path (if valid)</div>
+            <div class="kpi-value">Jure Sanguinis</div>
+            <div class="kpi-sub">Bypasses visa quota entirely</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Angus + Ryan Path</div>
+            <div class="kpi-value">Lavoro Autonomo</div>
+            <div class="kpi-sub">Quota: 650/yr nationally. Fills fast.</div>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <div class="kpi-label">Decreto Flussi Risk</div>
+            <div class="kpi-value">High</div>
+            <div class="kpi-sub">Self-employment quota can fill on day 1</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Heritage Citizenship — Chain Analysis</h2></div>
+          <div class="heritage-steps" id="heritage-steps"></div>
+          <div class="card-footer-note">
+            <strong>Critical threshold:</strong> Did the Italian ancestor naturalise as a foreign citizen BEFORE or AFTER the birth of the next Italian-descent child? Naturalisation BEFORE breaks the jure sanguinis chain. This is the single most important question for an immigration lawyer.
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Document Master Pack</h2>
+              <button class="btn btn-sm btn-primary" onclick="addDoc()">+ Add Doc</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Document</th><th>Owner</th><th>Apostille?</th><th>Status</th></tr></thead>
+              <tbody id="doc-table-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Immigration Pathways</h2></div>
+            <div class="visa-cards" id="visa-cards"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Post-Arrival Steps (All 3 Founders)</h2></div>
+            <div class="checklist" id="arrival-checklist"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Nick Task List</h2>
+              <button class="btn btn-sm btn-primary" onclick="addTask('nick')">+ Add Task</button>
+            </div>
+            <div class="task-list" id="nick-tasks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: FINANCIAL MODEL -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-finance">
+        <div class="card">
+          <div class="card-header"><h2>Year 1 Revenue & Cost Model</h2>
+            <button class="btn btn-sm btn-primary" onclick="recalcFinance()">Recalculate</button>
+          </div>
+          <div class="finance-inputs">
+            <div class="input-group">
+              <label>Peak daily avg (€)</label>
+              <input type="number" id="f-peak" value="350" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>High daily avg (€)</label>
+              <input type="number" id="f-high" value="200" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>Shoulder daily avg (€)</label>
+              <input type="number" id="f-shoulder" value="130" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>Low daily avg (€)</label>
+              <input type="number" id="f-low" value="65" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>COGS % of revenue</label>
+              <input type="number" id="f-cogs" value="30" min="0" max="100" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>Fixed overhead/mo (€)</label>
+              <input type="number" id="f-overhead" value="1100" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>Founder wages/mo (€ each)</label>
+              <input type="number" id="f-wages" value="500" class="finance-input" />
+            </div>
+            <div class="input-group">
+              <label>INPS/mo (€ total group)</label>
+              <input type="number" id="f-inps" value="875" class="finance-input" />
+            </div>
+          </div>
+          <div class="finance-results" id="finance-results"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Setup Budget Tracker</h2></div>
+            <table class="data-table">
+              <thead><tr><th>Item</th><th>Low (€)</th><th>High (€)</th><th>Working (€)</th></tr></thead>
+              <tbody id="setup-budget-body"></tbody>
+              <tfoot id="setup-budget-foot"></tfoot>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Monthly Burn — Pre-Revenue</h2></div>
+            <div class="burn-calc" id="burn-calc"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>5-Year Indicative Snapshot</h2></div>
+          <div class="five-year-grid" id="five-year-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>INPS Social Contributions — Fixed Cost Warning</h2></div>
+          <div class="inps-warning">
+            <div class="inps-stat">
+              <span class="inps-num">~€3,500–4,000</span>
+              <span class="inps-label">Per working partner/year (minimum, even at zero revenue)</span>
+            </div>
+            <div class="inps-stat">
+              <span class="inps-num">~€10,500–12,000</span>
+              <span class="inps-label">Group total/year — NON-NEGOTIABLE fixed cost</span>
+            </div>
+            <div class="inps-note">INPS IVS Commercianti minimum contributions are fixed, not revenue-linked. Budget for this even in a loss-making year. Contributes to Italian state pension + SSN health entitlement.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: TIMELINE -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-timeline">
+        <div class="card">
+          <div class="card-header"><h2>Master Project Timeline</h2></div>
+          <div class="timeline" id="master-timeline"></div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-header"><h2>Pre-Departure Milestones</h2>
+            <span class="badge badge-orange">From Australia</span>
+          </div>
+          <div class="timeline" id="predep-timeline"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: AI ADVISOR -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-ai-advisor">
+        <div class="ai-header">
+          <div class="ai-header-left">
+            <h2>Arnys AI Advisor</h2>
+            <p>Powered by OpenRouter — specialised in Italian business law, Calabria grants, visa pathways, café operations, and tax.</p>
+          </div>
+          <div class="ai-controls">
+            <label class="ai-label">Model</label>
+            <select id="model-select" class="ai-select">
+              <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+              <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Free)</option>
+              <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 (Free)</option>
+              <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (Free)</option>
+              <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (Free)</option>
+              <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Paid)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="qprompt-btn" onclick="setPrompt('What are the exact eligibility requirements for Resto al Sud 2.0 in 2027 for an Australian café owner in Calabria?')">Resto al Sud eligibility</button>
+          <button class="qprompt-btn" onclick="setPrompt('Explain the Lavoro Autonomo visa requirements for 3 Australian co-founders opening a café in Tropea. What documents are needed before applying at the Italian Consulate in Australia?')">Lavoro Autonomo visa</button>
+          <button class="qprompt-btn" onclick="setPrompt('If Nick has Italian great-grandparents who emigrated to Australia, how does jure sanguinis citizenship work? What breaks the chain?')">Jure sanguinis chain</button>
+          <button class="qprompt-btn" onclick="setPrompt('What are the INPS IVS Commercianti contribution rates for 2025-2026? What is the minimum contribution even at zero income?')">INPS contributions</button>
+          <button class="qprompt-btn" onclick="setPrompt('What ATECO code should Arnys use? What licences are mandatory for a daytime bar/caffè in Calabria?')">ATECO + licences</button>
+          <button class="qprompt-btn" onclick="setPrompt('Explain the Forfettario regime for a foreign founder in Italy. Does holding more than 25% of an SRLs affect eligibility?')">Forfettario rules</button>
+          <button class="qprompt-btn" onclick="setPrompt('What are the HECS overseas repayment obligations for an Australian moving to Italy? How is worldwide income assessed?')">HECS overseas</button>
+          <button class="qprompt-btn" onclick="setPrompt('What is the difference between SRLS and full SRL for 3 equal co-founders opening a small cafe in Italy? Which is recommended?')">SRLS vs SRL</button>
+        </div>
+
+        <div class="chat-container" id="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-message system-message">
+              <div class="msg-content">
+                <strong>Arnys AI Advisor</strong> — I have full context on your plan: Tropea belt café, March 2027 arrival, 3 Australian founders, Lavoro Autonomo / jure sanguinis pathways, Resto al Sud grants, SRLs structure, Forfettario + IRES taxation, INPS contributions, HECS obligations, and €24k minimum arrival fund. Ask me anything about the project.
+                <br><br>
+                <em>Note: Add your OpenRouter API key in Settings to enable responses. Free models available.</em>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-textarea" id="chat-input" placeholder="Ask about visa requirements, grants, tax, café operations, legal structure…" rows="3"></textarea>
+            <div class="chat-input-actions">
+              <button class="btn btn-primary" id="btn-send-chat" onclick="sendChat()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW: SETTINGS -->
+      <!-- ============================================================ -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header"><h2>OpenRouter API Key</h2></div>
+            <div class="settings-form">
+              <label class="settings-label">API Key</label>
+              <input type="password" class="settings-input" id="settings-api-key" placeholder="sk-or-v1-…" autocomplete="off" />
+              <p class="settings-hint">Stored in session memory only — not persisted to disk or cookies. Get free key at <a href="https://openrouter.ai" target="_blank" rel="noopener">openrouter.ai</a>. Free models: Llama 3.3 70B, DeepSeek R1, Gemini 2.0 Flash.</p>
+              <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+              <button class="btn btn-ghost" onclick="clearApiKey()">Clear</button>
+              <div id="api-key-status" class="settings-status"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Project Parameters</h2></div>
+            <div class="settings-form">
+              <label class="settings-label">Target Arrival Date</label>
+              <input type="date" class="settings-input" id="settings-arrival" value="2027-03-01" onchange="updateArrivalDate(this.value)" />
+              <label class="settings-label mt-2">AUD/EUR Planning Rate</label>
+              <input type="number" class="settings-input" id="settings-fx" value="0.570" step="0.001" min="0.4" max="0.8" onchange="updateFX(this.value)" />
+              <button class="btn btn-primary mt-2" onclick="saveSettings()">Save Settings</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>About Arnys Dashboard</h2></div>
+            <div class="about-text">
+              <p>Built for three founders — Angus (Tech/Planner), Ryan (Ops), Nick (Docs) — launching Arnys, a lean daytime café in Tropea, Calabria, targeting March 2027 arrival.</p>
+              <div class="about-links">
+                <a href="https://www.invitalia.it/cosa-facciamo/creiamo-nuove-aziende/resto-al-sud" target="_blank" rel="noopener" class="about-link">Invitalia — Resto al Sud</a>
+                <a href="https://portaleimmigrazione.it" target="_blank" rel="noopener" class="about-link">Portale Immigrazione</a>
+                <a href="https://www.agenziaentrate.gov.it" target="_blank" rel="noopener" class="about-link">Agenzia delle Entrate</a>
+                <a href="https://www.inps.it" target="_blank" rel="noopener" class="about-link">INPS</a>
+                <a href="https://www.vv.camcom.it" target="_blank" rel="noopener" class="about-link">Camera di Commercio VV</a>
+                <a href="https://openrouter.ai" target="_blank" rel="noopener" class="about-link">OpenRouter (AI API)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+</div><!-- /app-shell -->
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
